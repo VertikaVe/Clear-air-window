@@ -17,6 +17,10 @@ It combines air-quality forecasts, weather information, historical pollution tre
 
 The application supports multiple AQI systems and provides transparent information about data sources, freshness, and forecast limitations.
 
+## 📸 Application Preview
+
+![Clear Air Window Dashboard](docs/screenshots/dashboard.png)
+
 ## ✨ Features
 
 - **Live City Search:** Search for cities and locations.
