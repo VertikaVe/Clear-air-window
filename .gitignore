@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.aws-sam/
+aws/env.local.json
+live_verification/samples/

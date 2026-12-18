@@ -1,0 +1,3 @@
+# Only needed when STORAGE_BACKEND=dynamodb
+-r requirements.txt
+boto3>=1.34,<2

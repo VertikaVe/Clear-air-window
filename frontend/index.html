@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clear Air Window - Smart Air Quality Assistant</title>
+  <meta name="description" content="Find comparatively cleaner times to be outdoors, using real air-quality and weather data.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Clear Air Window</h1>
+      <p>Find a better hour to step outside this winter.</p>
+    </div>
+    <form id="search-form" class="search" role="search">
+      <label class="sr-only" for="search-input">Search for a city or area</label>
+      <input id="search-input" type="search" placeholder="Search city or area" minlength="2" maxlength="80" autocomplete="off" required>
+      <button type="submit">Search</button>
+      <button type="button" id="locate" class="secondary">Use my location</button>
+      <ul id="search-results" class="results" hidden></ul>
+    </form>
+    <label class="field">AQI system
+      <select id="scale">
+        <option value="us">US AQI</option>
+        <option value="eu">European AQI</option>
+        <option value="in">India NAQI (calculated)</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="main">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="welcome" class="card welcome">
+      <h2>Choose a place to begin</h2>
+      <p>Search above, use your location, or start with a city.</p>
+      <p class="chips">
+        <button type="button" data-lat="28.6139" data-lon="77.2090" data-name="New Delhi">New Delhi</button>
+        <button type="button" data-lat="19.0760" data-lon="72.8777" data-name="Mumbai">Mumbai</button>
+        <button type="button" data-lat="12.9716" data-lon="77.5946" data-name="Bengaluru">Bengaluru</button>
+        <button type="button" data-lat="22.5726" data-lon="88.3639" data-name="Kolkata">Kolkata</button>
+      </p>
+    </section>
+
+    <div id="dashboard" hidden>
+      <div class="place-row">
+        <h2 id="place-name"></h2>
+        <button type="button" id="save-place" class="secondary">Save place</button>
+        <button type="button" id="refresh" class="secondary">Refresh</button>
+      </div>
+
+      <div class="grid three">
+        <section class="card" aria-labelledby="aqi-title">
+          <h3 id="aqi-title">Forecast AQI now</h3>
+          <div id="aqi"></div>
+        </section>
+        <section class="card" aria-labelledby="pm-title">
+          <h3 id="pm-title">Particles (modelled)</h3>
+          <div id="particles"></div>
+        </section>
+        <section class="card" aria-labelledby="weather-title">
+          <h3 id="weather-title">Weather</h3>
+          <div id="weather"></div>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="window-title">
+        <h3 id="window-title">Comparatively better times outdoors</h3>
+        <form id="window-form" class="controls">
+          <label class="field">Activity
+            <select name="activity">
+              <option value="walk">Walk</option>
+              <option value="run">Run</option>
+              <option value="cycle">Cycle</option>
+              <option value="play">Children's play</option>
+            </select>
+          </label>
+          <label class="field">Duration
+            <select name="duration">
+              <option value="1">1 hour</option>
+              <option value="2">2 hours</option>
+              <option value="3">3 hours</option>
+            </select>
+          </label>
+          <label class="field">From
+            <input type="number" name="earliest" min="0" max="23" value="6">
+          </label>
+          <label class="field">Until
+            <input type="number" name="latest" min="1" max="24" value="22">
+          </label>
+          <label class="check"><input type="checkbox" name="sensitive"> Sensitive to pollution</label>
+        </form>
+        <div id="windows"></div>
+      </section>
+
+      <section class="card" aria-labelledby="forecast-title">
+        <h3 id="forecast-title">Next 48 hours (model forecast)</h3>
+        <div class="grid two">
+          <figure><figcaption>Particles, µg/m³</figcaption><div class="chart"><canvas id="forecast-chart" role="img" aria-label="Hourly PM2.5 and PM10 forecast"></canvas></div></figure>
+          <figure><figcaption>Temperature, °C (next 24 hours)</figcaption><div class="chart"><canvas id="weather-chart" role="img" aria-label="Hourly temperature forecast"></canvas></div></figure>
+        </div>
+        <details><summary>Show hourly table</summary><div id="forecast-table" class="scroll"></div></details>
+        <p id="uncertainty" class="muted"></p>
+      </section>
+
+      <section class="card" aria-labelledby="stations-title">
+        <h3 id="stations-title">Actual station measurements</h3>
+        <div id="stations"></div>
+      </section>
+
+      <section class="card" aria-labelledby="history-title">
+        <div class="place-row">
+          <h3 id="history-title">History (modelled)</h3>
+          <label class="field">Period
+            <select id="history-days">
+              <option value="7">7 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
+            </select>
+          </label>
+        </div>
+        <div id="history-message"></div>
+        <div id="history-charts" class="grid two">
+          <figure><figcaption>Daily mean particles, µg/m³</figcaption><div class="chart"><canvas id="history-chart" role="img" aria-label="Daily mean PM2.5 and PM10"></canvas></div></figure>
+          <figure><figcaption>Typical PM2.5 by hour of day, µg/m³</figcaption><div class="chart"><canvas id="hour-chart" role="img" aria-label="Average PM2.5 for each hour of the day"></canvas></div></figure>
+        </div>
+        <ul id="insights" class="insights"></ul>
+        <details><summary>Show daily table</summary><div id="history-table" class="scroll"></div></details>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="compare-title">
+      <h3 id="compare-title">Saved places and comparison</h3>
+      <div id="places"></div>
+      <div id="compare"></div>
+      <div id="compare-chart-box" class="chart" hidden><canvas id="compare-chart" role="img" aria-label="AQI by saved place"></canvas></div>
+    </section>
+
+    <section class="card" id="recorded-card" aria-labelledby="recorded-title" hidden>
+      <h3 id="recorded-title">Recorded readings for this place (last 7 days)</h3>
+      <p class="muted">Saved by the scheduled collector (AWS Lambda or <code>scripts/collect.py</code>).</p>
+      <div id="recorded" class="scroll"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Air-quality forecast: CAMS ENSEMBLE and CAMS global data via <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0).
+      Weather and place search: Open-Meteo. Station measurements: <a href="https://openaq.org/" rel="noopener">OpenAQ</a> and its data providers.</p>
+    <p>General information only, not medical advice. "Better" is relative and never means guaranteed safe.</p>
+  </footer>
+
+  <script src="vendor/chart.umd.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

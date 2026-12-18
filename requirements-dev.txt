@@ -1,0 +1,6 @@
+# Tests and local AWS emulation
+-r requirements-aws.txt
+pytest>=8,<10
+pytest-cov>=5,<8
+moto[server]>=5,<6
+ruff>=0.6
