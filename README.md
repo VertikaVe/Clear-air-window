@@ -62,7 +62,7 @@ The application supports multiple AQI systems and provides transparent informati
 **Important:** Modelled air-quality forecasts and actual monitoring-station measurements are different data types. The application identifies them separately.
 
 ## 🏗️ Architecture
-
+![Clear Air Window Architecture](docs/screenshots/architecture.png)
 The application follows a modular architecture:
 
 1. The frontend collects location and activity preferences.
