@@ -53,3 +53,4 @@ Docs: [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Database](d
 
 Attribution: air-quality data from CAMS (Copernicus) via Open-Meteo, CC BY 4.0; station data from OpenAQ and its
 providers. This is general information, not medical advice. AI coding tool used: Claude (Anthropic).
+Deployment configuration updated.
