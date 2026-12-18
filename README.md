@@ -1,58 +1,206 @@
-# Clear Air Window
+# 🌍 Clear Air Window
 
-A smart air-quality assistant: it shows the current modelled AQI (US, European or India), PM2.5/PM10, weather,
-nearby **measured** station readings with distance and freshness, history, a multi-place comparison, and
-**comparatively better time windows** for outdoor activity. Built for WeMakeDevs Winter Hacks with an AWS Lambda +
-DynamoDB collector (see [docs/AWS.md](docs/AWS.md)).
+**A Smart Air Quality Assistant that helps you find comparatively better times to step outside.**
 
-> **Status:** all code is tested offline with synthetic provider responses. It has **not yet been run against the
-> real OpenAQ/Open-Meteo APIs** (they were unreachable where it was built). Run `python scripts/verify_live.py`
-> first; it checks every integration and saves the evidence. Screenshots in `docs/screenshots/` are labelled
-> synthetic for the same reason.
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen)](https://airwise-jet.vercel.app)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Backend-Flask-lightgrey)](https://flask.palletsprojects.com/)
+[![AWS](https://img.shields.io/badge/Cloud-AWS-orange)](https://aws.amazon.com/)
 
-| Data | Provider | Key |
+🔗 **Live Demo:** https://airwise-jet.vercel.app
+
+## 📌 Overview
+
+Clear Air Window is an air-quality assistant designed to help people make more informed decisions about outdoor activities.
+
+It combines air-quality forecasts, weather information, historical pollution trends, and nearby monitoring-station measurements to identify comparatively better outdoor activity windows.
+
+The application supports multiple AQI systems and provides transparent information about data sources, freshness, and forecast limitations.
+
+## ✨ Features
+
+- **Live City Search:** Search for cities and locations.
+- **Multiple AQI Systems:** US AQI, European AQI, and calculated India NAQI.
+- **Air Quality Forecast:** View PM2.5, PM10, and forecast AQI.
+- **Weather Information:** Temperature, humidity, wind speed, and precipitation.
+- **Monitoring Stations:** Access nearby measured pollutant readings through OpenAQ.
+- **Outdoor Activity Recommendations:** Compare better available time windows for walking, running, cycling, and children's play.
+- **Historical Trends:** Explore daily pollution patterns and historical averages.
+- **48-Hour Forecast:** View upcoming air-quality and temperature trends.
+- **Saved Places:** Save locations and compare air-quality conditions.
+- **Data Freshness:** View timestamps and distinguish model estimates from actual station measurements.
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Backend | Flask |
+| Frontend | HTML, CSS, JavaScript |
+| Data Visualization | Chart.js |
+| Air Quality Forecast | Open-Meteo / CAMS |
+| Weather Data | Open-Meteo |
+| Station Measurements | OpenAQ v3 |
+| Local Database | SQLite |
+| Cloud Architecture | AWS Lambda, DynamoDB |
+| Deployment | Vercel |
+| Version Control | Git and GitHub |
+
+## 🔌 Data Sources
+
+| Data | Provider | API Key |
 |---|---|---|
-| Air-quality forecast, US + European AQI, PM2.5/PM10 (model) | Open-Meteo Air Quality (CAMS) | none |
-| Weather, place search | Open-Meteo | none |
-| Station measurements (PM2.5/PM10 in µg/m³, no AQI) | OpenAQ v3 | free `OPENAQ_API_KEY` |
+| Air-quality forecast | Open-Meteo / CAMS | Not required |
+| Weather forecast | Open-Meteo | Not required |
+| Location search | Open-Meteo | Not required |
+| Actual station measurements | OpenAQ v3 | Required |
 
-Without an OpenAQ key everything works except the station panel, which says "Data unavailable".
+**Important:** Modelled air-quality forecasts and actual monitoring-station measurements are different data types. The application identifies them separately.
 
-## Run on Windows PowerShell (Python 3.10+)
+## 🏗️ Architecture
+
+The application follows a modular architecture:
+
+1. The frontend collects location and activity preferences.
+2. Flask API endpoints process requests.
+3. Backend services retrieve air-quality, weather, and station data.
+4. Data is processed and returned to the frontend.
+5. The frontend displays forecasts, historical trends, and recommended time windows.
+
+An AWS Lambda collector and DynamoDB storage integration are included in the project architecture.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- Git
+- OpenAQ API key for station measurements
+
+### Installation (Windows PowerShell)
 
 ```powershell
-git clone <your-repo-url> clear-air-window; cd clear-air-window
+git clone https://github.com/VertikaVe/Clear-air-window.git
+
+cd Clear-air-window
+
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process Bypass
+
+.\.venv\Scripts\Activate.ps1
+
 python -m pip install -r requirements.txt
-Copy-Item .env.example .env           # optional: add OPENAQ_API_KEY=... (https://explore.openaq.org/register)
-python scripts/verify_live.py         # checks the real APIs (exit 0 = all passed)
-python run.py                         # open http://127.0.0.1:5000
+
+Copy-Item .env.example .env
 ```
 
-Tests: `python -m pip install -r requirements-dev.txt; python -m pytest -q`.
-Record readings locally: `python scripts/collect.py` (after saving a place in the UI; schedule it with Task Scheduler if wanted).
+Add your OpenAQ API key to `.env`:
 
-## Project layout
-
-```
-backend/clearair/   api, services, domain, storage, utils      backend/lambda_collector.py  AWS handler
-frontend/           index.html, css/, js/ (ES modules), vendor/chart.umd.js (MIT)
-aws/                SAM template, docker-compose, sample events
-scripts/            verify_live.py, collect.py, local_dynamodb.py
-tests/              unit, integration, live (opt-in), e2e helper
-docs/               ARCHITECTURE, API, DATABASE, TESTING, AWS, LIMITATIONS, screenshots
+```env
+OPENAQ_API_KEY=your_api_key_here
 ```
 
-Configuration is in [.env.example](.env.example). Invalid values stop start-up with a clear message.
-Troubleshooting: "Data unavailable: ... API key" means the key is wrong; a "rate limit" message means wait and retry;
-port in use: set `PORT`.
+Run the application:
 
-Docs: [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Database](docs/DATABASE.md) ·
-[Testing](docs/TESTING.md) · [AWS](docs/AWS.md) · [Limitations](docs/LIMITATIONS.md)
+```powershell
+python run.py
+```
 
-Attribution: air-quality data from CAMS (Copernicus) via Open-Meteo, CC BY 4.0; station data from OpenAQ and its
-providers. This is general information, not medical advice. AI coding tool used: Claude (Anthropic).
-Deployment configuration updated.
-done successfully and retested.
+Open:
 
+```text
+http://127.0.0.1:5000
+```
+
+### Verify Live APIs
+
+```powershell
+python scripts/verify_live.py
+```
+
+This script checks supported external API integrations and saves verification evidence.
+
+### Run Tests
+
+```powershell
+python -m pip install -r requirements-dev.txt
+
+python -m pytest -q
+```
+
+## 📁 Project Structure
+
+```text
+Clear-air-window/
+│
+├── api/
+├── backend/
+│   └── clearair/
+│       ├── api/
+│       ├── services/
+│       ├── domain/
+│       ├── storage/
+│       └── utils/
+│
+├── frontend/
+│   ├── templates/
+│   └── static/
+│       ├── css/
+│       ├── js/
+│       └── vendor/
+│
+├── aws/
+├── scripts/
+├── tests/
+├── docs/
+├── requirements.txt
+├── requirements-dev.txt
+├── run.py
+└── README.md
+```
+
+## ☁️ Deployment
+
+The application is deployed on Vercel.
+
+**Live application:** https://airwise-jet.vercel.app
+
+The project also includes AWS infrastructure components for a Lambda-based data collector and DynamoDB storage.
+
+## 🔐 Security
+
+- API credentials are stored through environment variables.
+- Secret keys should never be committed to GitHub.
+- `.env` is excluded from version control.
+- External API failures should be handled without crashing the application.
+
+## ⚠️ Limitations
+
+- Air-quality forecasts are model estimates, not direct sensor measurements.
+- Forecast accuracy can vary by location and time.
+- Local pollution sources may not be represented accurately.
+- Station measurements depend on monitoring-station availability.
+- Comparatively better outdoor windows do not guarantee safe air quality.
+
+## 📚 Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Documentation](docs/API.md)
+- [Database](docs/DATABASE.md)
+- [Testing](docs/TESTING.md)
+- [AWS Deployment](docs/AWS.md)
+- [Limitations](docs/LIMITATIONS.md)
+
+## 🙌 Acknowledgements
+
+- Open-Meteo
+- Copernicus Atmosphere Monitoring Service (CAMS)
+- OpenAQ and its data providers
+- AWS
+
+Built for **WeMakeDevs Winter Hacks**.
+
+**AI coding assistance:** Claude (Anthropic).
+
+---
+
+*Clear Air Window — Better-informed decisions for cleaner outdoor experiences.*
